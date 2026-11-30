@@ -1,0 +1,82 @@
+version: "1.0"
+config:
+  window:
+    width: 1280
+    height: 720
+  record: true
+  output: "sample-demo.mp4"
+
+tabs:
+  - id: docs
+    url: "file://${PWD}/scenarios/mock-pages/docs.html"
+  - id: console
+    url: "file://${PWD}/scenarios/mock-pages/console.html"
+
+steps:
+  # 1. Start on Demo Documentation
+  - tab: docs
+    action: pause
+    duration: 300
+
+  - tab: docs
+    action: selectText
+    selector: ".container p:first-of-type"
+    text: "share a reusable configuration"
+    duration: 1800
+
+  - tab: docs
+    action: scroll
+    direction: down
+    amount: 350
+    duration: 400
+
+  - tab: docs
+    action: copyText
+    selector: "pre.config-block code"
+
+  - tab: docs
+    action: snapshot
+    name: "01-docs-config"
+
+  # 2. Switch to Demo Console
+  - action: switchTab
+    targetTab: console
+
+  - tab: console
+    action: pause
+    duration: 300
+
+  # 3. Create the example configuration
+  - tab: console
+    action: highlight
+    selector: "button[data-test='import-yaml']"
+    shape: ring
+    duration: 1200
+
+  - tab: console
+    action: click
+    selector: "button[data-test='import-yaml']"
+
+  - tab: console
+    action: pasteText
+    selector: "textarea.yaml-editor"
+    text: "{clipboard}"
+
+  - tab: console
+    action: click
+    selector: "button[data-test='save-changes']"
+
+  - tab: console
+    action: cursorLoader
+    pattern: infinity
+    duration: 1400
+
+  # 4. Hold on the resulting status
+  - tab: console
+    action: highlight
+    selector: ".resource-status--created"
+    duration: 1800
+
+  - tab: console
+    action: snapshot
+    name: "02-demo-configuration-created"

@@ -1,0 +1,501 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "string",
+      "default": "1.0"
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "window": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "number",
+              "default": 1920
+            },
+            "height": {
+              "type": "number",
+              "default": 1080
+            }
+          },
+          "additionalProperties": false,
+          "default": {
+            "width": 1920,
+            "height": 1080
+          }
+        },
+        "record": {
+          "type": "boolean",
+          "default": true
+        },
+        "output": {
+          "type": "string",
+          "default": "demo.mp4"
+        },
+        "narration": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "default": {
+        "window": {
+          "width": 1920,
+          "height": 1080
+        },
+        "record": true,
+        "output": "demo.mp4"
+      }
+    },
+    "tabs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "id",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "goto"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "tab",
+              "url"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "scroll"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string",
+                "enum": [
+                  "up",
+                  "down"
+                ]
+              },
+              "amount": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "duration": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "default": 1000
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "tab",
+              "direction",
+              "amount"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "click"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "tab",
+              "selector"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "type"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "delay": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "default": 80
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "tab",
+              "selector",
+              "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "copyText"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "tab",
+              "selector"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "selectText"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "selector": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "duration": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "default": 2000
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "tab",
+              "selector"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "markText"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "selector": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "duration": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "default": 2500
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "tab",
+              "selector"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "highlight"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "selector": {
+                "type": "string",
+                "minLength": 1
+              },
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "outline",
+                  "ring"
+                ],
+                "default": "outline"
+              },
+              "duration": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "default": 2000
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "tab",
+              "selector"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "cursorLoader"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string",
+                "enum": [
+                  "circle",
+                  "infinity"
+                ],
+                "default": "circle"
+              },
+              "duration": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "default": 1400
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "tab"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "pasteText"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string",
+                "default": "{clipboard}"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "tab",
+              "selector"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "switchTab"
+              },
+              "targetTab": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "targetTab"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "pause"
+              },
+              "duration": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "tab": {
+                "type": "string"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "duration"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "hover"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "selector": {
+                "type": "string"
+              },
+              "duration": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "default": 2000
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "tab",
+              "selector"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "const": "snapshot"
+              },
+              "name": {
+                "type": "string"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "fullPage": {
+                "type": "boolean",
+                "default": false
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "action",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "tabs",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

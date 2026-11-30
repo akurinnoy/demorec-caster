@@ -1,0 +1,6 @@
+node_modules/
+dist/
+/snapshots/
+*.mp4
+temp_*
+.DS_Store

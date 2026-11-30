@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Demo Console</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f0f2f5;
+      color: #151515;
+    }
+    .header {
+      background: #151515;
+      color: #ffffff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .content {
+      padding: 30px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #d2d2d2;
+      border-radius: 4px;
+      padding: 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .card-title {
+      font-size: 20px;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+    .action-bar {
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    button.btn-primary {
+      background: #0066cc;
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button.btn-primary:hover {
+      background: #004080;
+    }
+    .editor-container {
+      margin-top: 15px;
+      display: none;
+    }
+    textarea.yaml-editor {
+      width: 100%;
+      height: 180px;
+      font-family: "SF Mono", Monaco, Menlo, monospace;
+      font-size: 13px;
+      border: 1px solid #0066cc;
+      border-radius: 4px;
+      padding: 12px;
+      box-sizing: border-box;
+      background: #fafafa;
+    }
+    .status-panel {
+      margin-top: 25px;
+      padding-top: 20px;
+      border-top: 1px solid #ebebeb;
+      display: none;
+    }
+    .resource-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef6ff;
+      color: #004080;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #bfd7f2;
+    }
+    .resource-status--created {
+      background: #e7f7ed;
+      color: #1e8e3e;
+      border-color: #b7e1cd;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0066cc;
+    }
+    .resource-status--created .dot {
+      background: #1e8e3e;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">
+      Demo Console
+    </div>
+    <div style="font-size: 13px; color: #d2d2d2;">Demo Workspace · Local</div>
+  </div>
+
+  <div class="content">
+    <div class="card">
+      <h2 class="card-title">Configurations · demo-project</h2>
+      <div class="action-bar">
+        <button class="btn-primary" data-test="import-yaml" onclick="showEditor()">+ Import YAML</button>
+      </div>
+
+      <div class="editor-container" id="editorContainer">
+        <p style="font-size: 13px; color: #6a6e73; margin-top: 0;">Paste or edit resource YAML definition:</p>
+        <textarea class="yaml-editor" id="yamlEditor" placeholder="Paste YAML here..."></textarea>
+        <div style="margin-top: 12px; display: flex; gap: 10px;">
+          <button class="btn-primary" data-test="save-changes" onclick="saveResource()">Create</button>
+        </div>
+      </div>
+
+      <div class="status-panel" id="statusPanel">
+        <div style="font-size: 14px; font-weight: 600; margin-bottom: 8px;">Configuration Status:</div>
+        <div class="resource-status" id="resourceStatus">
+          <span class="dot"></span>
+          <span id="statusText">Applying configuration...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showEditor() {
+      document.getElementById('editorContainer').style.display = 'block';
+    }
+    function saveResource() {
+      document.getElementById('statusPanel').style.display = 'block';
+      window.setTimeout(() => {
+        const status = document.getElementById('resourceStatus');
+        status.classList.add('resource-status--created');
+        document.getElementById('statusText').textContent = 'demo-settings · Created';
+      }, 1200);
+    }
+  </script>
+</body>
+</html>
