@@ -9,7 +9,7 @@ declare global {
     __demorec_initialized?: boolean;
     __demorec_cursor?: HTMLDivElement;
     __demorec_setCursor?: (x: number, y: number, opacity?: number) => void;
-    __demorec_ripple?: (x: number, y: number) => void;
+    __demorec_ripple?: (x: number, y: number, width?: number) => void;
     __demorec_loaderCleanup?: () => void;
   }
 }
@@ -37,16 +37,17 @@ export const CURSOR_INIT_SCRIPT = `
     }
   };
 
-  window.__demorec_ripple = (x, y) => {
+  window.__demorec_ripple = (x, y, width = 30) => {
     const target = document.body || document.documentElement;
     if (!target) return;
+    const height = Math.min(width, 48);
     const ripple = document.createElement('div');
     Object.assign(ripple.style, {
       position: 'fixed',
-      left: (x - 15) + 'px',
-      top: (y - 15) + 'px',
-      width: '30px',
-      height: '30px',
+      left: (x - width / 2) + 'px',
+      top: (y - height / 2) + 'px',
+      width: width + 'px',
+      height: height + 'px',
       borderRadius: '50%',
       background: 'rgba(30, 144, 255, 0.45)',
       boxShadow: '0 0 10px rgba(30, 144, 255, 0.6)',
@@ -421,6 +422,17 @@ export class VirtualCursor {
     await this.page.mouse.down();
     await this.page.waitForTimeout(Math.max(20, Math.round(60 / speedMultiplier)));
     await this.page.mouse.up();
+  }
+
+  /**
+   * Shows a wide press ripple at the tab strip edge, like a click on a browser tab.
+   */
+  async tabPress(x: number, width: number, speedMultiplier = 1): Promise<void> {
+    await this.page.evaluate(
+      (args) => window.__demorec_ripple?.(args.x, 0, args.width),
+      { x, width }
+    );
+    await this.page.waitForTimeout(Math.max(80, Math.round(300 / Math.max(0.1, speedMultiplier))));
   }
 
   /**

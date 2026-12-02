@@ -21,10 +21,14 @@ const TAB_GAP = 5;
 const NEW_TAB_BUTTON_WIDTH = 60;
 
 export function estimateTabCenterX(tabIndex: number, tabCount: number, windowWidth: number): number {
-  const stripWidth = windowWidth - TAB_STRIP_LEFT - NEW_TAB_BUTTON_WIDTH;
-  const tabWidth = Math.max(TAB_MIN_WIDTH, Math.min(TAB_MAX_WIDTH, Math.floor(stripWidth / Math.max(1, tabCount))));
+  const tabWidth = estimateTabWidth(tabCount, windowWidth);
   const center = TAB_STRIP_LEFT + tabIndex * (tabWidth + TAB_GAP) + tabWidth / 2;
   return Math.max(4, Math.min(windowWidth - 4, center));
+}
+
+export function estimateTabWidth(tabCount: number, windowWidth: number): number {
+  const stripWidth = windowWidth - TAB_STRIP_LEFT - NEW_TAB_BUTTON_WIDTH;
+  return Math.max(TAB_MIN_WIDTH, Math.min(TAB_MAX_WIDTH, Math.floor(stripWidth / Math.max(1, tabCount))));
 }
 
 export class BrowserManager {
@@ -102,6 +106,7 @@ export class BrowserManager {
 
       // Glide under the target tab and fade out
       await activeHandle.cursor.glideTo(targetX, 0, speedMultiplier);
+      await activeHandle.cursor.tabPress(targetX, estimateTabWidth(this.tabs.size, this.windowWidth), speedMultiplier);
       await activeHandle.cursor.fadeOut(fadeDuration);
     }
 

@@ -33,7 +33,7 @@ The runner holds about 300 ms before starting the timeline and about 400 ms afte
 | `markText` | A yellow overlay sweeps over a text range with the drawn cursor; it does not change browser selection or clipboard. |
 | `highlight` | The drawn cursor traces an outline or ring around an element with a fading trail; the real mouse stays parked. |
 | `cursorLoader` | The drawn cursor animates in a circle or figure eight; the real mouse stays parked. |
-| `switchTab` | The cursor glides to the viewport's top edge at an x estimated from the target tab's order and window width, then fades out; the tab comes forward and the overlay fades back in at the same x under it. |
+| `switchTab` | The cursor glides to the estimated center of the target tab, shows a wide press ripple under it, and fades out; the tab comes forward and the overlay fades back in at the same x under it. |
 | `pause` | The cursor hovers, optionally over a selector, with subtle pointer movement for the specified duration. |
 | `hover` | The real mouse moves to a matched element and hovers; the drawn cursor follows. |
 | `snapshot` | A PNG screenshot is saved from the selected or active page; this action does not itself show a cue in the browser. |
@@ -87,7 +87,7 @@ steps:
 
 ![Gliding between browser tabs](images/tab-switch.gif)
 
-The cursor glides up toward the target tab's estimated horizontal position at the viewport's top edge and fades out there. The target tab comes forward; the overlay fades back in at the same x under that tab. The x is estimated from tab order and window width. One scenario recording can therefore move between its configured tabs.
+The cursor glides up toward the target tab's estimated horizontal position at the viewport's top edge. A wide press ripple then flashes under the tab, the overlay fades out, and the target tab comes forward; the overlay fades back in at the same x under that tab. The x is estimated from tab order and window width. One scenario recording can therefore move between its configured tabs.
 
 *Recorded from the scenario below.*
 
