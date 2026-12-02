@@ -159,3 +159,5 @@ steps:
 ```bash
 npm test
 ```
+
+More docs: [docs/](docs/README.md) (how a YAML scenario becomes a recording, troubleshooting) and [CONTRIBUTING.md](CONTRIBUTING.md).
