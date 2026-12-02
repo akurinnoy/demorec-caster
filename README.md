@@ -59,6 +59,19 @@ node dist/cli.js validate scenarios/sample-demo.yaml --json
 node dist/cli.js schema -o schemas/scenario.schema.json
 ```
 
+## Agent Skill
+
+The repo ships an authoring skill for AI coding agents at
+[`skills/demorec-caster/SKILL.md`](skills/demorec-caster/SKILL.md), with a
+project-local copy for Gemini at
+[`.gemini/skills/demorec-caster/SKILL.md`](.gemini/skills/demorec-caster/SKILL.md).
+It teaches an agent to plan beats, write and validate scenarios, rehearse
+timing, record, and retake failed takes.
+
+Agents that load `SKILL.md` folders will find it when working inside this repo.
+To use it from other projects, copy the skill folder into your agent's skills
+directory, for example `~/.codex/skills/demorec-caster/` for Codex CLI.
+
 ## Scenario YAML Schema
 
 ```yaml
