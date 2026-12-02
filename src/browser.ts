@@ -13,6 +13,20 @@ export interface BrowserLaunchOptions {
   headless?: boolean;
 }
 
+// shortcut: Chrome tab-strip geometry is approximated for a 1x-scale window; update if Chrome's tab layout changes.
+const TAB_STRIP_LEFT = 135;
+const TAB_MAX_WIDTH = 230;
+const TAB_MIN_WIDTH = 76;
+const TAB_GAP = 5;
+const NEW_TAB_BUTTON_WIDTH = 60;
+
+export function estimateTabCenterX(tabIndex: number, tabCount: number, windowWidth: number): number {
+  const stripWidth = windowWidth - TAB_STRIP_LEFT - NEW_TAB_BUTTON_WIDTH;
+  const tabWidth = Math.max(TAB_MIN_WIDTH, Math.min(TAB_MAX_WIDTH, Math.floor(stripWidth / Math.max(1, tabCount))));
+  const center = TAB_STRIP_LEFT + tabIndex * (tabWidth + TAB_GAP) + tabWidth / 2;
+  return Math.max(4, Math.min(windowWidth - 4, center));
+}
+
 export class BrowserManager {
   public browser: Browser | null = null;
   public context: BrowserContext | null = null;
@@ -20,6 +34,7 @@ export class BrowserManager {
   public activeTabId: string | null = null;
   public cursorPos: CursorPosition = { x: 100, y: 100 };
   public clipboardText = '';
+  private windowWidth = 1920;
 
   /**
    * Launches headful Chromium configured at fixed screen position with infobars disabled.
@@ -29,6 +44,7 @@ export class BrowserManager {
     const height = options.height ?? 1080;
     const menuBarOffset = options.menuBarOffset ?? 25;
     const headless = options.headless ?? false;
+    this.windowWidth = width;
 
     this.browser = await chromium.launch({
       headless,
@@ -68,7 +84,7 @@ export class BrowserManager {
   }
 
   /**
-   * Switches active tab with a smooth in-viewport glide to the top margin and fade transition.
+   * Switches active tab by gliding the cursor up to the target tab's position, then fading around bringToFront.
    */
   async switchTab(targetId: string, speedMultiplier = 1): Promise<TabHandle> {
     const targetHandle = this.tabs.get(targetId);
@@ -77,13 +93,15 @@ export class BrowserManager {
     }
 
     const fadeDuration = Math.max(20, Math.round(150 / Math.max(0.1, speedMultiplier)));
+    const tabIndex = Array.from(this.tabs.keys()).indexOf(targetId);
+    const targetX = estimateTabCenterX(tabIndex, this.tabs.size, this.windowWidth);
 
     if (this.activeTabId && this.tabs.has(this.activeTabId)) {
       const activeHandle = this.tabs.get(this.activeTabId)!;
       this.cursorPos = activeHandle.cursor.getLocation();
 
-      // Glide to top edge and fade out
-      await activeHandle.cursor.glideTo(this.cursorPos.x, 0, speedMultiplier);
+      // Glide under the target tab and fade out
+      await activeHandle.cursor.glideTo(targetX, 0, speedMultiplier);
       await activeHandle.cursor.fadeOut(fadeDuration);
     }
 
@@ -91,8 +109,9 @@ export class BrowserManager {
     await targetHandle.page.bringToFront();
     this.activeTabId = targetId;
 
-    // Position cursor at top edge on target page and fade in
-    await targetHandle.cursor.setPosition(this.cursorPos.x, 0, 0);
+    // Position cursor under the target tab on the new page and fade in
+    this.cursorPos = { x: targetX, y: 0 };
+    await targetHandle.cursor.setPosition(targetX, 0, 0);
     await targetHandle.cursor.fadeIn(fadeDuration);
 
     return targetHandle;
