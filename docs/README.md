@@ -9,8 +9,8 @@ the scenario reference and project examples.
 
 ## Guides
 
-- [How it works](how-it-works.md) — Follow validation, browser actions, timing,
-  capture, and narration through one run.
+- [How it works](how-it-works.md) — Follow validation through capture, with a
+  YAML example per action, cue clips where the action has one, and narration.
 - [Troubleshooting](troubleshooting.md) — Diagnose capture, selectors, timing,
   and failed takes.
 

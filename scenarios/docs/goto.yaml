@@ -1,0 +1,26 @@
+version: "1.0"
+config:
+  window:
+    width: 1280
+    height: 720
+  record: true
+  output: "goto.mp4"
+
+tabs:
+  - id: docs
+    url: "file://${PWD}/scenarios/mock-pages/docs.html"
+
+steps:
+  - action: pause
+    tab: docs
+    selector: "h1"
+    duration: 400
+
+  - action: goto
+    tab: docs
+    url: "file://${PWD}/scenarios/mock-pages/console.html"
+
+  - action: pause
+    tab: docs
+    selector: ".card"
+    duration: 700

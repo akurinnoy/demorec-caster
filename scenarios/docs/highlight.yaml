@@ -1,0 +1,36 @@
+version: "1.0"
+config:
+  window:
+    width: 1280
+    height: 720
+  record: true
+  output: "highlight.mp4"
+
+tabs:
+  - id: console
+    url: "file://${PWD}/scenarios/mock-pages/console.html"
+
+steps:
+  - action: highlight
+    tab: console
+    selector: "button[data-test='import-yaml']"
+    shape: ring
+    duration: 1500
+
+  - action: click
+    tab: console
+    selector: "button[data-test='import-yaml']"
+
+  - action: click
+    tab: console
+    selector: "button[data-test='save-changes']"
+
+  - action: pause
+    tab: console
+    duration: 1400
+
+  - action: highlight
+    tab: console
+    selector: ".resource-status--created"
+    shape: outline
+    duration: 1800

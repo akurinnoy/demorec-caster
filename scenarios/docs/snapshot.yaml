@@ -1,0 +1,21 @@
+version: "1.0"
+config:
+  window:
+    width: 1280
+    height: 720
+  record: false
+  output: "snapshot.mp4"
+
+tabs:
+  - id: docs
+    url: "file://${PWD}/scenarios/mock-pages/docs.html"
+
+steps:
+  - action: pause
+    tab: docs
+    selector: "h1"
+    duration: 300
+
+  - action: snapshot
+    tab: docs
+    name: "snapshot"

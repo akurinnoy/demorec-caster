@@ -1,0 +1,27 @@
+version: "1.0"
+config:
+  window:
+    width: 1280
+    height: 720
+  record: true
+  output: "type.mp4"
+
+tabs:
+  - id: console
+    url: "file://${PWD}/scenarios/mock-pages/console.html"
+
+steps:
+  - action: click
+    tab: console
+    selector: "button[data-test='import-yaml']"
+
+  - action: type
+    tab: console
+    selector: "textarea.yaml-editor"
+    text: "name: demo-settings\nenabled: true"
+    delay: 60
+
+  - action: pause
+    tab: console
+    selector: "textarea.yaml-editor"
+    duration: 800

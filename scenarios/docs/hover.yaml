@@ -1,0 +1,27 @@
+version: "1.0"
+config:
+  window:
+    width: 1280
+    height: 720
+  record: true
+  output: "hover.mp4"
+
+tabs:
+  - id: console
+    url: "file://${PWD}/scenarios/mock-pages/console.html"
+
+steps:
+  - action: pause
+    tab: console
+    selector: ".card"
+    duration: 400
+
+  - action: hover
+    tab: console
+    selector: "button[data-test='import-yaml']"
+    duration: 1600
+
+  - action: pause
+    tab: console
+    selector: "button[data-test='import-yaml']"
+    duration: 800

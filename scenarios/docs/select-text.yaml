@@ -1,0 +1,28 @@
+version: "1.0"
+config:
+  window:
+    width: 1280
+    height: 720
+  record: true
+  output: "select-text.mp4"
+
+tabs:
+  - id: docs
+    url: "file://${PWD}/scenarios/mock-pages/docs.html"
+
+steps:
+  - action: pause
+    tab: docs
+    selector: "h1"
+    duration: 400
+
+  - action: selectText
+    tab: docs
+    selector: ".container p:first-of-type"
+    text: "share a reusable configuration"
+    duration: 1800
+
+  - action: pause
+    tab: docs
+    selector: "h1"
+    duration: 400

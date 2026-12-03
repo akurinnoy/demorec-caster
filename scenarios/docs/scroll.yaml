@@ -1,0 +1,34 @@
+version: "1.0"
+config:
+  window:
+    width: 1280
+    height: 720
+  record: true
+  output: "scroll.mp4"
+
+tabs:
+  - id: docs
+    url: "file://${PWD}/scenarios/mock-pages/docs.html"
+
+steps:
+  - action: pause
+    tab: docs
+    selector: "h1"
+    duration: 400
+
+  - action: scroll
+    tab: docs
+    direction: down
+    amount: 420
+    duration: 700
+
+  - action: pause
+    tab: docs
+    selector: ".code-box"
+    duration: 600
+
+  - action: scroll
+    tab: docs
+    direction: up
+    amount: 420
+    duration: 700

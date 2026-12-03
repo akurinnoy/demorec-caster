@@ -1,0 +1,56 @@
+version: "1.0"
+config:
+  window:
+    width: 1280
+    height: 720
+  record: true
+  output: "clipboard.mp4"
+
+tabs:
+  - id: docs
+    url: "file://${PWD}/scenarios/mock-pages/docs.html"
+  - id: console
+    url: "file://${PWD}/scenarios/mock-pages/console.html"
+
+steps:
+  - action: pause
+    tab: docs
+    selector: "h1"
+    duration: 400
+
+  - action: scroll
+    tab: docs
+    direction: down
+    amount: 350
+    duration: 600
+
+  - action: pause
+    tab: docs
+    selector: ".code-box"
+    duration: 400
+
+  - action: copyText
+    tab: docs
+    selector: "pre.config-block code"
+
+  - action: pause
+    tab: docs
+    selector: ".code-box"
+    duration: 700
+
+  - action: switchTab
+    targetTab: console
+
+  - action: click
+    tab: console
+    selector: "button[data-test='import-yaml']"
+
+  - action: pasteText
+    tab: console
+    selector: "textarea.yaml-editor"
+    text: "{clipboard}"
+
+  - action: pause
+    tab: console
+    selector: "textarea.yaml-editor"
+    duration: 800

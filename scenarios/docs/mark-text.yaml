@@ -1,0 +1,34 @@
+version: "1.0"
+config:
+  window:
+    width: 1280
+    height: 720
+  record: true
+  output: "mark-text.mp4"
+
+tabs:
+  - id: docs
+    url: "file://${PWD}/scenarios/mock-pages/docs.html"
+
+steps:
+  - action: pause
+    tab: docs
+    selector: "h1"
+    duration: 400
+
+  - action: markText
+    tab: docs
+    selector: ".container p:first-of-type"
+    text: "share a reusable configuration"
+    duration: 1600
+
+  - action: scroll
+    tab: docs
+    direction: down
+    amount: 350
+    duration: 500
+
+  - action: markText
+    tab: docs
+    selector: ".code-box"
+    duration: 1600
