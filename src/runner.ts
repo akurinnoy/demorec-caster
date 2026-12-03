@@ -224,9 +224,14 @@ async function executeStep(step: Step, browser: BrowserManager, speed = 1.0, sna
       const steps = Math.max(1, Math.round(duration / 16));
       const deltaPerStep = totalDelta / steps;
 
-      for (let s = 0; s < steps; s++) {
-        await handle.page.mouse.wheel(0, deltaPerStep);
-        await handle.page.waitForTimeout(16);
+      try {
+        await handle.cursor.scrollCue(true);
+        for (let s = 0; s < steps; s++) {
+          await handle.page.mouse.wheel(0, deltaPerStep);
+          await handle.page.waitForTimeout(16);
+        }
+      } finally {
+        await handle.cursor.scrollCue(false);
       }
       break;
     }

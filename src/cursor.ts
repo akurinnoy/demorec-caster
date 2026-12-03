@@ -11,6 +11,7 @@ declare global {
     __demorec_setCursor?: (x: number, y: number, opacity?: number) => void;
     __demorec_ripple?: (x: number, y: number, width?: number) => void;
     __demorec_loaderCleanup?: () => void;
+    __demorec_scrollCue?: (show: boolean) => void;
   }
 }
 
@@ -26,6 +27,46 @@ export const CURSOR_INIT_SCRIPT = `
   let currentX = 100;
   let currentY = 100;
   let currentOpacity = 1;
+  let scrollCueTimer;
+  let scrollCueListener;
+
+  const hideScrollCue = () => {
+    if (scrollCueListener) {
+      window.removeEventListener('scroll', scrollCueListener);
+      scrollCueListener = undefined;
+    }
+    if (scrollCueTimer !== undefined) {
+      window.clearTimeout(scrollCueTimer);
+      scrollCueTimer = undefined;
+    }
+    document.getElementById('__demorec_scroll_cue')?.remove();
+  };
+
+  window.__demorec_scrollCue = (show) => {
+    hideScrollCue();
+    if (!show || !window.__demorec_cursor) return;
+
+    const cue = document.createElement('div');
+    cue.id = '__demorec_scroll_cue';
+    cue.innerHTML = '<svg width="16" height="32" viewBox="0 0 16 32" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M3 11 L8 6 L13 11 M3 21 L8 26 L13 21" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M3 11 L8 6 L13 11 M3 21 L8 26 L13 21" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+    Object.assign(cue.style, {
+      position: 'absolute',
+      left: '28px',
+      top: '-8px',
+      pointerEvents: 'none',
+      animation: 'demorec-scroll-cue 1s ease-in-out infinite'
+    });
+    window.__demorec_cursor.appendChild(cue);
+
+    scrollCueListener = () => {
+      if (scrollCueTimer !== undefined) window.clearTimeout(scrollCueTimer);
+      scrollCueTimer = window.setTimeout(hideScrollCue, 120);
+    };
+    window.addEventListener('scroll', scrollCueListener, { passive: true });
+  };
 
   window.__demorec_setCursor = (x, y, opacity = 1) => {
     currentX = x;
@@ -81,6 +122,10 @@ export const CURSOR_INIT_SCRIPT = `
             opacity: 0;
           }
         }
+        @keyframes demorec-scroll-cue {
+          0%, 100% { opacity: .55 }
+          50% { opacity: 1 }
+        }
       \`;
       (document.head || target).appendChild(style);
     }
@@ -93,9 +138,9 @@ export const CURSOR_INIT_SCRIPT = `
         <!-- Font Awesome Free 5.15.4 by @fontawesome; Copyright Fonticons, Inc.
              Source: https://github.com/FortAwesome/Font-Awesome/blob/5.15.4/svgs/solid/mouse-pointer.svg
              License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; https://fontawesome.com/license/free
-             Adapted by scaling the unmodified path into a padded 24px viewBox with black fill and a white 1.5px keyline; its nose maps to hotspot (1.756px, 1px). -->
+             Adapted by scaling the unmodified path into a padded 24px viewBox with black fill and a white 2.3px keyline (stroke-width 56); its nose maps to hotspot (1.756px, 1px). -->
         <path d="M302.189 329.126H196.105l55.831 135.993c3.889 9.428-.555 19.999-9.444 23.999l-49.165 21.427c-9.165 4-19.443-.571-23.332-9.714l-53.053-129.136-86.664 89.138C18.729 472.71 0 463.554 0 447.977V18.299C0 1.899 19.921-6.096 30.277 5.443l284.412 292.542c11.472 11.179 3.007 31.141-12.5 31.141z"
-              fill="#111111" stroke="#FFFFFF" stroke-width="36" stroke-linejoin="round"/>
+              fill="#111111" stroke="#FFFFFF" stroke-width="56" stroke-linejoin="round"/>
       </svg>
     \`;
     Object.assign(cursor.style, {
@@ -106,6 +151,7 @@ export const CURSOR_INIT_SCRIPT = `
       zIndex: '2147483647',
       transform: 'translate(' + (currentX - ${CURSOR_HOTSPOT.x}) + 'px, ' + (currentY - ${CURSOR_HOTSPOT.y}) + 'px)',
       opacity: '' + currentOpacity,
+      filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.9))',
       transition: 'opacity 0.15s ease'
     });
     target.appendChild(cursor);
@@ -153,6 +199,10 @@ export class VirtualCursor {
       },
       [x, y, opacity]
     );
+  }
+
+  async scrollCue(show: boolean): Promise<void> {
+    await this.page.evaluate((visible) => window.__demorec_scrollCue?.(visible), show);
   }
 
   /** Animates one closed cursor-overlay loop without moving Playwright's mouse. */
@@ -422,6 +472,7 @@ export class VirtualCursor {
     await this.page.mouse.down();
     await this.page.waitForTimeout(Math.max(20, Math.round(60 / speedMultiplier)));
     await this.page.mouse.up();
+    await this.page.waitForTimeout(Math.max(80, Math.round(250 / Math.max(0.1, speedMultiplier))));
   }
 
   /**

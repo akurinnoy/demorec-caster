@@ -54,7 +54,7 @@ describe('Browser & Virtual Cursor Engine', () => {
       fill: '#111111',
       stroke: '#FFFFFF'
     });
-    expect(geometry.keylineWidth).toBeCloseTo(1.5, 5);
+    expect(geometry.keylineWidth).toBeCloseTo(56 * 24 / 576, 5);
     expect(geometry.nose.x).toBeCloseTo(100, 3);
     expect(geometry.nose.y).toBeCloseTo(100, 3);
   });
@@ -112,5 +112,46 @@ describe('Browser & Virtual Cursor Engine', () => {
     await cursor.click('#same-position');
 
     expect(await page.evaluate(() => (window as any).clickCount)).toBe(1);
+  });
+
+  it('should dwell over the target after clicking', async () => {
+    const testHtml = `data:text/html,<html><body><button id="dwell">Click</button></body></html>`;
+    const { page, cursor } = await manager.openTab('click-dwell', testHtml);
+    const box = await page.locator('#dwell').boundingBox();
+    expect(box).not.toBeNull();
+    await cursor.setPosition(box!.x + box!.width / 2, box!.y + box!.height / 2);
+
+    const started = Date.now();
+    await cursor.click('#dwell');
+
+    expect(Date.now() - started).toBeGreaterThanOrEqual(250);
+  });
+
+  it('should show and hide the scroll cue inside the cursor overlay', async () => {
+    const { page, cursor } = await manager.openTab('scroll-cue', 'data:text/html,<html><body></body></html>');
+
+    await cursor.scrollCue(true);
+    expect(await page.locator('#__demorec_cursor #__demorec_scroll_cue').count()).toBe(1);
+
+    await cursor.scrollCue(false);
+    expect(await page.locator('#__demorec_scroll_cue').count()).toBe(0);
+  });
+
+  it('should hide the scroll cue 120ms after the last scroll event', async () => {
+    const { page, cursor } = await manager.openTab('scroll-cue-debounce', 'data:text/html,<html><body></body></html>');
+    await page.evaluate(() => {
+      const content = document.createElement('div');
+      content.style.height = '2000px';
+      document.body.appendChild(content);
+    });
+    expect(await page.evaluate(() => document.documentElement.scrollHeight > window.innerHeight)).toBe(true);
+
+    await cursor.scrollCue(true);
+    await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+    await page.waitForTimeout(50);
+    expect(await page.locator('#__demorec_scroll_cue').count()).toBe(1);
+
+    await page.waitForTimeout(120);
+    expect(await page.locator('#__demorec_scroll_cue').count()).toBe(0);
   });
 });
